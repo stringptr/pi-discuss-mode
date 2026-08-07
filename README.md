@@ -93,7 +93,7 @@ Discuss Mode uses a **two-layer safety design**:
 │  Layer 1: before_agent_start (on switch only)   │
 │ ┌─────────────────────────────────────────────┐ │
 │ │ Injects [DISCUSS MODE] / [DISC MODE ENDED]  │ │
-│ │ system message on the next agent request    │ │
+│ │ as a message on the next agent request      │ │
 │ └─────────────────────────────────────────────┘ │
 ├─────────────────────────────────────────────────┤
 │  Layer 2: tool_call interceptor (always active) │
@@ -106,9 +106,9 @@ Discuss Mode uses a **two-layer safety design**:
 └─────────────────────────────────────────────────┘
 ```
 
-**Layer 1** — `before_agent_start` hook injects a system message telling the LLM it's in discuss mode. This only fires when toggling, so no overhead during normal use.
+**Layer 1** — `before_agent_start` hook injects a message telling the LLM it's in discuss mode. This only fires when toggling, so no overhead during normal use.
 
-**Layer 2** — `tool_call` hook acts as a real-time safety net that's always on. Even if the LLM ignores the system message (or a different model is used mid-session), the tool call is intercepted before any damage is done.
+**Layer 2** — `tool_call` hook acts as a real-time safety net that's always on. Even if the LLM ignores the injected message (or a different model is used mid-session), the tool call is intercepted before any damage is done.
 
 ## 🔒 Safe Command Policy
 
