@@ -6,6 +6,10 @@
 <h1 align="center">pi-discuss-mode — Seguridad sin la planificación</h1>
 
 <p align="center">
+  <strong>Español</strong> · <a href="README.md">English</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/version-1.0.0-6C5CE7?style=flat-square">
   <img src="https://img.shields.io/badge/tests-16%20passed-2ea44f?style=flat-square">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
@@ -92,9 +96,9 @@ Discuss Mode usa un **diseño de seguridad de dos capas**:
 ┌─────────────────────────────────────────────────┐
 │  Capa 1: before_agent_start (solo al cambiar)  │
 │ ┌─────────────────────────────────────────────┐ │
-│ │ Inyecta mensaje de sistema [DISCUSS MODE]  │ │
-│ │ / [DISC MODE ENDED] en la siguiente        │ │
-│ │ solicitud del agente                        │ │
+│ │ Inyecta [DISCUSS MODE] / [DISC MODE ENDED]  │ │
+│ │ como mensaje en la siguiente solicitud      │ │
+│ │ del agente                                  │ │
 │ └─────────────────────────────────────────────┘ │
 ├─────────────────────────────────────────────────┤
 │  Capa 2: interceptador de tool_call (siempre   │
@@ -109,9 +113,9 @@ Discuss Mode usa un **diseño de seguridad de dos capas**:
 └─────────────────────────────────────────────────┘
 ```
 
-**Capa 1** — el hook `before_agent_start` inyecta un mensaje de sistema indicándole al LLM que está en modo de discusión. Esto solo se activa al cambiar, por lo que no hay sobrecarga durante el uso normal.
+**Capa 1** — el hook `before_agent_start` inyecta un mensaje (sin `role`, añadido al final de la conversación) indicándole al LLM que está en modo de discusión. Esto solo se activa al cambiar, por lo que no hay sobrecarga durante el uso normal.
 
-**Capa 2** — el hook `tool_call` actúa como una red de seguridad en tiempo real que siempre está activa. Incluso si el LLM ignora el mensaje de sistema (o se usa un modelo diferente a mitad de la sesión), la llamada a la herramienta se intercepta antes de que se produzca ningún daño.
+**Capa 2** — el hook `tool_call` actúa como una red de seguridad en tiempo real que siempre está activa. Incluso si el LLM ignora el mensaje inyectado (o se usa un modelo diferente a mitad de la sesión), la llamada a la herramienta se intercepta antes de que se produzca ningún daño.
 
 ## 🔒 Política de Comandos Seguros
 

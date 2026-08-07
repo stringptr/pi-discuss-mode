@@ -6,6 +6,10 @@
 <h1 align="center">pi-discuss-mode — Safety Without the Planning</h1>
 
 <p align="center">
+  <strong>English</strong> · <a href="README.es-ES.md">Español</a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/version-1.0.0-6C5CE7?style=flat-square">
   <img src="https://img.shields.io/badge/tests-16%20passed-2ea44f?style=flat-square">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square">
