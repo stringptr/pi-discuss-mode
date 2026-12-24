@@ -93,3 +93,23 @@ export function isSafeCommand(command: string): boolean {
   const isSafe = SAFE_PATTERNS.some(p => p.test(command));
   return !isDestructive && isSafe;
 }
+
+// Joins groups with a separator and wraps between groups without splitting one.
+export function wrapGroups(
+  groups: string[],
+  separator: string,
+  width: number,
+  widthOf: (text: string) => number,
+): string[] {
+  const rows: string[] = [];
+  let line = "";
+  for (const group of groups) {
+    if (line && widthOf(line + separator + group) > width) {
+      rows.push(line);
+      line = "";
+    }
+    line += (line ? separator : "") + group;
+  }
+  if (line) rows.push(line);
+  return rows;
+}

@@ -12,6 +12,9 @@
     "@earendil-works/pi-coding-agent": "*",
     "@earendil-works/pi-tui": "*"
   },
+  "dependencies": {
+    "@narumitw/pi-tui-kit": "^0.80.0"
+  },
   "devDependencies": {
     "vitest": "^4.1.9"
   },

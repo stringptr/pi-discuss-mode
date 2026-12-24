@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { isSafeCommand } from "./utils";
+import { isSafeCommand, wrapGroups } from "./utils";
 
 // === 安全命令（应该放行） ===
 
@@ -70,4 +70,24 @@ test("whitespace-only should NOT be allowed", () => {
 
 test("command with leading whitespace should still match safe patterns", () => {
   expect(isSafeCommand("  cat file.txt")).toBe(true);
+});
+
+// === wrapGroups ===
+
+const len = (text: string) => text.length;
+
+test("wrapGroups keeps groups on one row when they fit", () => {
+  expect(wrapGroups(["a", "b", "c"], " · ", 20, len)).toEqual(["a · b · c"]);
+});
+
+test("wrapGroups wraps between groups and keeps the separator on joined groups", () => {
+  expect(wrapGroups(["aaaa", "bbbb", "cccc"], " · ", 11, len)).toEqual(["aaaa · bbbb", "cccc"]);
+});
+
+test("wrapGroups never splits a group wider than the row", () => {
+  expect(wrapGroups(["1234567890", "x"], " · ", 5, len)).toEqual(["1234567890", "x"]);
+});
+
+test("wrapGroups returns no rows for an empty list", () => {
+  expect(wrapGroups([], " · ", 10, len)).toEqual([]);
 });

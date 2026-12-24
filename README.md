@@ -78,14 +78,14 @@ Once discuss mode is active:
 <p align="center">
   <img src="https://raw.githubusercontent.com/zwrong/pi-discuss-mode/main/assets/discuss-mode-on.png" width="80%">
   <br>
-  <em>Pi startup with discuss mode ON — status bar shows 💬 discuss indicator</em>
+  <em>Pi startup with discuss mode ON — status bar shows <code>discuss active</code> and the “Discuss mode” widget sits above the editor</em>
 </p>
 
 - ✅ **Read** files freely
 - ✅ **Bash** only safe commands (`cat`, `grep`, `ls`, `git status`, `curl`, etc.)
 - ❌ **Edit / Write** tools — blocked with a clear error message
 - ❌ **Destructive bash** (`rm`, `sudo`, `npm install`, `git push`, etc.) — blocked
-- 💬 **Status bar** shows `💬 discuss` indicator
+- 💬 **Status bar** shows `discuss active`, with a **Discuss mode** widget above the editor
 - 🔄 Toggle again to restore full access
 
 ## 🏗️ Architecture

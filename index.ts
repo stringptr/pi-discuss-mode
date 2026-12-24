@@ -11,9 +11,10 @@
  * - Bash restricted to allowlisted read-only commands
  */
 
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-import { Key } from "@earendil-works/pi-tui";
-import { isSafeCommand } from "./utils.ts";
+import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
+import { Key, visibleWidth } from "@earendil-works/pi-tui";
+import { EditorStatusWidget, type EditorStatusWidgetState } from "@narumitw/pi-tui-kit/editor-status-widget";
+import { isSafeCommand, wrapGroups } from "./utils.ts";
 
 // === Prompt constants (hardcoded, no external templates) ===
 
@@ -36,7 +37,7 @@ You can use edit, write, and all bash commands normally.`;
 
 // === Error message constants (no mention of /discuss) ===
 
-const DISCUSS_MODE_PREFIX = "💬 Discuss mode";
+const DISCUSS_MODE_PREFIX = "Discuss mode";
 
 function discussModeBlockReason(toolName: string): string {
   return `${DISCUSS_MODE_PREFIX}: cannot use ${toolName}. File modifications are disabled.`;
@@ -44,12 +45,35 @@ function discussModeBlockReason(toolName: string): string {
 
 const DISCUSS_MODE_COMMAND_NOT_ALLOWED = `${DISCUSS_MODE_PREFIX}: command not allowed.`;
 
+// === UI constants (mirror pi-plan-mode's status + editor widget) ===
+
+const STATUS_KEY = "discuss-mode";
+const WIDGET_KEY = "discuss-mode-widget";
+const PLAIN_WIDGET_LINES = [
+  "Discuss mode active",
+  "File edits are blocked; bash is limited to safe commands.",
+  "Use /discuss or Ctrl+Alt+D to toggle.",
+];
+
+function renderWidgetBody(theme: Theme, width: number): string[] {
+  const contentWidth = width - 2;
+  const status = [theme.fg("text", "Files read-only"), theme.fg("muted", "Bash: read-only commands only")];
+  const rows = wrapGroups(status, theme.fg("muted", " · "), contentWidth, visibleWidth);
+  const actions = [
+    [theme.fg("accent", "/discuss"), theme.fg("muted", "Toggle read-only mode")],
+    [theme.fg("accent", "Ctrl+Alt+D"), theme.fg("muted", "Toggle")],
+  ].flatMap(([key, label]) => wrapGroups([key, label], "  ", contentWidth, visibleWidth));
+  rows.push(...wrapGroups(actions, "    ", contentWidth, visibleWidth));
+  return rows.map((row) => `  ${row}`);
+}
+
 // === Extension entry point ===
 
 export default function discussModeExtension(pi: ExtensionAPI): void {
   let discussMode = false;
   let pendingEnterMessage = false;
   let pendingExitMessage = false;
+  const widgetState: EditorStatusWidgetState = { collapsed: false };
 
   // ── Flag: --discuss ──
 
@@ -61,12 +85,28 @@ export default function discussModeExtension(pi: ExtensionAPI): void {
 
   // ── UI helpers ──
 
-  function updateFooter(ctx: ExtensionContext): void {
-    if (discussMode) {
-      ctx.ui.setStatus("discuss-mode", ctx.ui.theme.fg("accent", "💬 discuss"));
-    } else {
-      ctx.ui.setStatus("discuss-mode", undefined);
+  function updateUi(ctx: ExtensionContext): void {
+    if (!discussMode) {
+      ctx.ui.setStatus(STATUS_KEY, undefined);
+      ctx.ui.setWidget(WIDGET_KEY, undefined);
+      return;
     }
+    ctx.ui.setStatus(STATUS_KEY, "discuss active");
+    if (ctx.mode !== "tui") {
+      ctx.ui.setWidget(WIDGET_KEY, PLAIN_WIDGET_LINES);
+      return;
+    }
+    ctx.ui.setWidget(
+      WIDGET_KEY,
+      (_tui, theme) =>
+        new EditorStatusWidget({
+          theme,
+          name: "Discuss mode",
+          summary: "Read-only",
+          state: widgetState,
+          renderBody: (width) => renderWidgetBody(theme, width),
+        }),
+    );
   }
 
   // ── Toggle logic ──
@@ -79,16 +119,16 @@ export default function discussModeExtension(pi: ExtensionAPI): void {
       discussMode = false;
       pendingExitMessage = true;
       pendingEnterMessage = false;
-      ctx.ui.notify("💬 Discuss mode OFF — Full access restored.");
+      ctx.ui.notify("Discuss mode disabled. Full access restored.", "info");
     } else {
       // After entering discuss mode: set pendingEnterMessage so
       // before_agent_start injects [DISCUSS MODE] on the next request
       discussMode = true;
       pendingEnterMessage = true;
       pendingExitMessage = false;
-      ctx.ui.notify("💬 Discuss mode ON — Read only, no changes allowed.");
+      ctx.ui.notify("Discuss mode enabled. Project files remain read-only.", "info");
     }
-    updateFooter(ctx);
+    updateUi(ctx);
   }
 
   // ── /discuss command ──
@@ -162,7 +202,7 @@ export default function discussModeExtension(pi: ExtensionAPI): void {
       discussMode = true;
       pendingEnterMessage = true;
       pendingExitMessage = false;
-      updateFooter(ctx);
+      updateUi(ctx);
     }
   });
 }
