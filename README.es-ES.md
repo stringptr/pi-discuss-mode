@@ -70,6 +70,8 @@ pi install npm:pi-discuss-mode
 | **Comando** | Escribe `/discuss` en el chat |
 | **Atajo** | Presiona `Ctrl+Alt+D` |
 | **Bandera** | Inicia Pi con `--discuss` |
+| **Ajustes** | Escribe `/discuss settings` |
+| **Herramientas por sesión** | Escribe `/discuss tools` |
 
 ### Qué sucede
 
@@ -87,6 +89,23 @@ Una vez que discuss mode está activo:
 - ❌ **Bash destructivo** (`rm`, `sudo`, `npm install`, `git push`, etc.) — bloqueado
 - 💬 **Barra de estado** muestra `discuss active`, con un widget **Discuss mode** sobre el editor
 - 🔄 Alterna de nuevo para restaurar el acceso completo
+
+## 🧰 Configuración de Herramientas Permitidas
+
+Discuss mode limita las herramientas a una lista permitida. Por defecto solo se permiten las integradas seguras: `read`, `bash` (solo comandos de lectura), `grep`, `find` y `ls`. `edit`, `write` y `update_plan` siempre están bloqueadas.
+
+- **Valor global** — `~/.config/pi/agent/pi-discuss-mode.json`:
+
+```json
+{
+  "defaultDiscussTools": ["read", "bash", "grep", "find", "ls", "web_search", "web_fetch"]
+}
+```
+
+Omite `defaultDiscussTools` para usar las integradas seguras automáticas; un `[]` explícito niega toda herramienta opcional. Las claves desconocidas se conservan. Un archivo inválido se reporta y nunca se sobrescribe.
+
+- **Interfaz de ajustes** — `/discuss settings` abre el menú (Herramientas permitidas → selección múltiple, con acción de reinicio). Los cambios se aplican al iniciar la siguiente sesión de discuss.
+- **Anulación por sesión** — `/discuss tools` elige herramientas antes de iniciar discuss mode; la selección se guarda en la sesión y tiene prioridad sobre `defaultDiscussTools` al reanudar. Mientras discuss mode está activo la política queda bloqueada; sal primero para cambiarla.
 
 ## 🏗️ Arquitectura
 

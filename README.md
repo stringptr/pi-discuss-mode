@@ -70,6 +70,8 @@ pi install npm:pi-discuss-mode
 | **Command** | Type `/discuss` in chat |
 | **Shortcut** | Press `Ctrl+Alt+D` |
 | **Flag** | Start Pi with `--discuss` |
+| **Settings** | Type `/discuss settings` |
+| **Session tools** | Type `/discuss tools` |
 
 ### What happens
 
@@ -87,6 +89,23 @@ Once discuss mode is active:
 - ❌ **Destructive bash** (`rm`, `sudo`, `npm install`, `git push`, etc.) — blocked
 - 💬 **Status bar** shows `discuss active`, with a **Discuss mode** widget above the editor
 - 🔄 Toggle again to restore full access
+
+## 🧰 Allowed Tools Configuration
+
+Discuss mode limits tools to an allowlist. By default only the safe built-ins are allowed: `read`, `bash` (read-only commands only), `grep`, `find`, and `ls`. `edit`, `write`, and `update_plan` are always blocked.
+
+- **Global default** — `~/.config/pi/agent/pi-discuss-mode.json`:
+
+```json
+{
+  "defaultDiscussTools": ["read", "bash", "grep", "find", "ls", "web_search", "web_fetch"]
+}
+```
+
+Omit `defaultDiscussTools` for automatic safe built-ins; an explicit `[]` denies every optional tool. Unknown keys are preserved. An invalid file is reported and never overwritten.
+
+- **Settings UI** — `/discuss settings` opens the menu (Allowed tools → multi-select, with a reset action). Changes apply when the next discuss session starts.
+- **Session override** — `/discuss tools` picks tools before starting discuss mode; the selection is stored in the session and takes precedence over `defaultDiscussTools` on resume. While discuss mode is active the tool policy is locked; exit first to change it.
 
 ## 🏗️ Architecture
 
@@ -192,11 +211,16 @@ npm test
 
 ```
 pi-discuss-mode/
-├── index.ts          # Extension entry point, toggle logic, hooks
+├── index.ts          # Extension entry point, toggle logic, hooks, session state
 ├── utils.ts          # Safe/destructive command definitions, isSafeCommand()
+├── settings.ts       # pi-discuss-mode.json read/write/normalize
+├── tool-policy.ts    # Allowlist policy, tool availability, selection presentation
+├── settings-menu.ts  # /discuss settings and /discuss tools menus
 ├── package.json
 └── test/
-    └── utils.test.ts  # 16 vitest cases
+    ├── utils.test.ts        # safe/destructive command cases
+    ├── settings.test.ts     # config load/save/normalize cases
+    └── tool-policy.test.ts  # allowlist and availability cases
 ```
 
 ## 📝 License
